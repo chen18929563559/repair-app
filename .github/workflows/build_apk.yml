@@ -1,40 +1,46 @@
 # GitHub Actions 云端自动构建 APK
-# 用法：把本项目上传到 GitHub 仓库，推送代码后会自动构建，
-#      在 Actions 页面下载 build app-release.apk 产物，即可扫码/安装测试。
 name: Build Android APK
 
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:  # 允许手动触发
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: 检出代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 安装 Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.19.0'
           channel: 'stable'
           cache: true
 
-      - name: 生成 Android 平台目录（如缺失）
-        run: flutter create --platforms=android .
+      - name: Backup custom AndroidManifest
+        run: |
+          mkdir -p /tmp/wb_backup
+          cp android/app/src/main/AndroidManifest.xml /tmp/wb_backup/AndroidManifest.xml 2>/dev/null || true
+          cp ios/Runner/Info.plist /tmp/wb_backup/Info.plist 2>/dev/null || true
 
-      - name: 覆盖权限配置
-        run: cp -f android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name repair_app .
 
-      - name: 获取依赖
+      - name: Restore custom configs
+        run: |
+          cp -f /tmp/wb_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+          cp -f /tmp/wb_backup/Info.plist ios/Runner/Info.plist 2>/dev/null || true
+
+      - name: Get dependencies
         run: flutter pub get
 
-      - name: 构建 Release APK
+      - name: Build APK
         run: flutter build apk --release --no-tree-shake-icons
 
-      - name: 上传 APK 产物
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
