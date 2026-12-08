@@ -170,9 +170,13 @@ class AppProvider with ChangeNotifier {
 
   /// 新增/编辑会员
   Future<int> saveMember(Member member) async {
-    final id = member.id == null
-        ? await _db.insert('members', member.toMap())
-        : (await _db.update('members', member.toMap(), member.id!), member.id!);
+    late final int id;
+    if (member.id == null) {
+      id = await _db.insert('members', member.toMap());
+    } else {
+      await _db.update('members', member.toMap(), member.id!);
+      id = member.id!;
+    }
     await refreshMembers();
     await refreshDashboard();
     return id;
