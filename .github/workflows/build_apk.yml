@@ -1,0 +1,42 @@
+# GitHub Actions 云端自动构建 APK
+# 用法：把本项目上传到 GitHub 仓库，推送代码后会自动构建，
+#      在 Actions 页面下载 build app-release.apk 产物，即可扫码/安装测试。
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+          channel: 'stable'
+          cache: true
+
+      - name: 生成 Android 平台目录（如缺失）
+        run: flutter create --platforms=android .
+
+      - name: 覆盖权限配置
+        run: cp -f android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 构建 Release APK
+        run: flutter build apk --release --no-tree-shake-icons
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
