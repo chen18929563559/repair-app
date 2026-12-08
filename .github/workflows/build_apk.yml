@@ -42,6 +42,7 @@ jobs:
 
       - name: Set minSdkVersion 21 for ML Kit
         run: |
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
           sed -i 's/minSdkVersion 19/minSdkVersion 21/' android/app/build.gradle
           grep -n 'minSdkVersion' android/app/build.gradle
 
