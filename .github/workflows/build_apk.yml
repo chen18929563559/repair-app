@@ -40,6 +40,11 @@ jobs:
           cp -f /tmp/wb_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
           cp -f /tmp/wb_backup/Info.plist ios/Runner/Info.plist 2>/dev/null || true
 
+      - name: Set minSdkVersion 21 for ML Kit
+        run: |
+          sed -i 's/minSdkVersion 19/minSdkVersion 21/' android/app/build.gradle
+          grep -n 'minSdkVersion' android/app/build.gradle
+
       - name: Get dependencies
         run: flutter pub get
 
