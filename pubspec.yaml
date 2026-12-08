@@ -1,0 +1,37 @@
+name: auto_repair_member
+description: 汽修会员管家 - 汽车维修管理会员系统（会员/开单/OCR车牌/积分/商城/客服）
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  # 本地数据库
+  sqflite: ^2.3.2
+  path: ^1.8.3
+  # 状态管理
+  provider: ^6.1.1
+  # 拍照 / 相册选图（OCR 车牌用）
+  image_picker: ^1.0.7
+  # 离线 OCR 文字识别（Google ML Kit，模型随 App 下载一次后可离线）
+  google_mlkit_text_recognition: ^0.13.0
+  # 日期格式化
+  intl: ^0.18.1
+  # 本地键值对存储（记住登录状态）
+  shared_preferences: ^2.2.2
+  # 生成二维码（客服/分享用，可选）
+  qr_flutter: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
